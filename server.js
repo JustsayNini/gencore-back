@@ -11,8 +11,12 @@ const bcrypt = require("bcrypt")
 
 
 app.use(cors({
-  origin: 'http://your-s3-bucket-website-url.s3-website-us-east-1.amazonaws.com'
+  origin: [
+    'http://your-s3-bucket-website-url.s3-website-us-east-1.amazonaws.com',
+    'http://localhost:5173'
+  ]
 }));
+
 app.use(express.json());
 
 
@@ -132,7 +136,16 @@ app.post("/userinformation", async (req, res) => {
 
         const result = await usersCollection.insertOne(newUser);
 
-        res.status(201).json({ message: "User registered successfully!", userId: result.insertedId });
+        res.status(201).json({ 
+            message: "User registered successfully!", 
+            user: {
+                id: result.insertedId,
+                username: userUsername,
+                email: userEmail,
+                firstName: userFirstName
+            } 
+        });
+        
     } catch(error) {
         console.error("Error creating user:", error);
         res.status(500).json({ message: "Internal server error occurred." });
